@@ -49,6 +49,9 @@
                         <small class="text-muted">
                             <strong>Difficulty:</strong> <span class="badge bg-{% if recipe.difficulty == 'Easy' %}success{% elif recipe.difficulty == 'Medium' %}warning{% else %}danger{% endif %}">{{ recipe.difficulty }}</span>
                         </small>
+                        {% if recipe.cuisine %}
+                        <span class="badge bg-info ms-2">{{ recipe.cuisine }}</span>
+                        {% endif %}
                     </div>
                     {% if recipe.tags %}
                     <div class="mb-2">

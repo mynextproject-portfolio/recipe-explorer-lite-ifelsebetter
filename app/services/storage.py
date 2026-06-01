@@ -1,6 +1,5 @@
 from typing import Dict, List, Optional
 from datetime import datetime
-import json  # TODO: Remove this - not used anymore
 from app.models import Recipe, RecipeCreate, RecipeUpdate
 
 # Global counter for analytics (can be used for analytics)
@@ -64,6 +63,16 @@ class RecipeStorage:
                     recipe_dict['created_at'] = datetime.fromisoformat(recipe_dict['created_at'])
                 if 'updated_at' in recipe_dict:
                     recipe_dict['updated_at'] = datetime.fromisoformat(recipe_dict['updated_at'])
+                
+                # Migrate legacy instructions format: string → list of steps
+                if 'instructions' in recipe_dict and isinstance(recipe_dict['instructions'], str):
+                    raw = recipe_dict['instructions']
+                    steps = [s.strip() for s in raw.split('\n\n') if s.strip()]
+                    recipe_dict['instructions'] = steps
+                
+                # Default cuisine to empty string if not present
+                if 'cuisine' not in recipe_dict:
+                    recipe_dict['cuisine'] = ""
                 
                 recipe = Recipe(**recipe_dict)
                 self.recipes[recipe.id] = recipe

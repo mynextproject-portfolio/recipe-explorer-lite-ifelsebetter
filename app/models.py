@@ -7,6 +7,7 @@ import uuid
 # Constants
 MAX_TITLE_LENGTH = 200
 MAX_INGREDIENTS = 50
+MAX_INSTRUCTION_STEPS = 30
 
 class DifficultyLevel(str, Enum):
     EASY = "Easy"
@@ -18,7 +19,8 @@ class Recipe(BaseModel):
     title: str 
     description: str
     ingredients: List[str]
-    instructions: str
+    instructions: List[str]
+    cuisine: str = Field(default="")
     tags: List[str] = Field(default_factory=list)
     difficulty: DifficultyLevel
     created_at: datetime = Field(default_factory=datetime.now)
@@ -29,7 +31,8 @@ class RecipeCreate(BaseModel):
     title: str
     description: str
     ingredients: List[str]
-    instructions: str
+    instructions: List[str]
+    cuisine: str = Field(default="")
     tags: List[str] = Field(default_factory=list)
     difficulty: DifficultyLevel
 
@@ -38,6 +41,7 @@ class RecipeUpdate(BaseModel):
     title: str
     description: str
     ingredients: List[str]
-    instructions: str
+    instructions: List[str]
+    cuisine: str = Field(default="")
     tags: List[str]
     difficulty: DifficultyLevel

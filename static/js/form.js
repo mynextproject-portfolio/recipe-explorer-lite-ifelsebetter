@@ -1,14 +1,12 @@
 // Dynamic form fields for ingredients and instructions
 
 var MAX_INGREDIENTS = 20;
-const maxInstructions = 15;
+var MAX_INSTRUCTIONS = 30;
 
 document.addEventListener('DOMContentLoaded', function() {
-    console.log('Form JS loaded');  // Debug log
-    
     // Ingredients functionality
-    const ingredientsContainer = document.getElementById('ingredients-container');
-    const addIngredientBtn = document.getElementById('add-ingredient');
+    var ingredientsContainer = document.getElementById('ingredients-container');
+    var addIngredientBtn = document.getElementById('add-ingredient');
     
     if (addIngredientBtn) {
         addIngredientBtn.addEventListener('click', function() {
@@ -17,7 +15,6 @@ document.addEventListener('DOMContentLoaded', function() {
     }
     
     if (ingredientsContainer) {
-        // Add event listeners to existing remove buttons
         ingredientsContainer.addEventListener('click', function(e) {
             if (e.target.classList.contains('remove-ingredient')) {
                 removeIngredient(e.target);
@@ -26,8 +23,8 @@ document.addEventListener('DOMContentLoaded', function() {
     }
     
     // Instructions functionality  
-    const instructionsContainer = document.getElementById('instructions-container');
-    const addInstructionBtn = document.getElementById('add-instruction');
+    var instructionsContainer = document.getElementById('instructions-container');
+    var addInstructionBtn = document.getElementById('add-instruction');
     
     if (addInstructionBtn) {
         addInstructionBtn.addEventListener('click', function() {
@@ -36,90 +33,211 @@ document.addEventListener('DOMContentLoaded', function() {
     }
     
     if (instructionsContainer) {
-        // Add event listeners to existing remove buttons
         instructionsContainer.addEventListener('click', function(e) {
-            if (e.target.classList.contains('remove-instruction')) {
-                removeInstruction(e.target);
+            var target = e.target;
+            if (target.classList.contains('remove-instruction')) {
+                removeInstruction(target);
+            } else if (target.classList.contains('move-up')) {
+                moveInstructionUp(target);
+            } else if (target.classList.contains('move-down')) {
+                moveInstructionDown(target);
+            } else if (target.classList.contains('insert-step-below')) {
+                insertStepBelow(target);
             }
         });
     }
     
-    // Update instruction numbers when page loads
+    // Update instruction numbers on page load
     updateInstructionNumbers();
 });
 
 function addIngredient() {
-    const container = document.getElementById('ingredients-container');
+    var container = document.getElementById('ingredients-container');
     
-    // Check max ingredients (not enforced in backend)
     var currentCount = container.children.length;
     if (currentCount >= MAX_INGREDIENTS) {
-        alert("Maximum " + MAX_INGREDIENTS + " ingredients allowed");
+        // TODO(security): Replace alert with framework-native modal in production
+        window.alert("Maximum " + MAX_INGREDIENTS + " ingredients allowed");
         return;
     }
     
-    const ingredientDiv = document.createElement('div');
+    var ingredientDiv = document.createElement('div');
     ingredientDiv.className = 'ingredient-item mb-2';
     
-    ingredientDiv.innerHTML = `
-        <div class="input-group">
-            <input type="text" class="form-control ingredient-input" 
-                   placeholder="Enter ingredient..." required>
-            <button type="button" class="btn btn-outline-danger remove-ingredient">Remove</button>
-        </div>
-    `;
+    var inputGroup = document.createElement('div');
+    inputGroup.className = 'input-group';
     
+    var input = document.createElement('input');
+    input.type = 'text';
+    input.className = 'form-control ingredient-input';
+    input.placeholder = 'Enter ingredient...';
+    input.required = true;
+    
+    var removeBtn = document.createElement('button');
+    removeBtn.type = 'button';
+    removeBtn.className = 'btn btn-outline-danger remove-ingredient';
+    removeBtn.textContent = 'Remove';
+    
+    inputGroup.appendChild(input);
+    inputGroup.appendChild(removeBtn);
+    ingredientDiv.appendChild(inputGroup);
     container.appendChild(ingredientDiv);
-    console.log("Added ingredient field");  // Another debug log
 }
 
 function removeIngredient(button) {
-    const ingredientItem = button.closest('.ingredient-item');
-    const container = document.getElementById('ingredients-container');
+    var ingredientItem = button.closest('.ingredient-item');
+    var container = document.getElementById('ingredients-container');
     
-    // Don't remove if it's the only ingredient
     if (container.children.length > 1) {
         ingredientItem.remove();
     }
 }
 
-function addInstruction() {
-    const container = document.getElementById('instructions-container');
-    const instructionDiv = document.createElement('div');
+function createInstructionItem(stepNumber, value) {
+    var instructionDiv = document.createElement('div');
     instructionDiv.className = 'instruction-item mb-2';
     
-    const nextNumber = container.children.length + 1;
+    var inputGroup = document.createElement('div');
+    inputGroup.className = 'input-group';
     
-    instructionDiv.innerHTML = `
-        <div class="input-group">
-            <span class="input-group-text">${nextNumber}</span>
-            <textarea class="form-control instruction-input" rows="2" 
-                      placeholder="Enter instruction step..." required></textarea>
-            <button type="button" class="btn btn-outline-danger remove-instruction">Remove</button>
-        </div>
-    `;
+    var stepSpan = document.createElement('span');
+    stepSpan.className = 'input-group-text step-number';
+    stepSpan.textContent = stepNumber;
     
-    container.appendChild(instructionDiv);
+    var textarea = document.createElement('textarea');
+    textarea.className = 'form-control instruction-input';
+    textarea.rows = 2;
+    textarea.placeholder = 'Enter instruction step...';
+    textarea.required = true;
+    if (value) {
+        textarea.value = value;
+    }
+    
+    var btnGroupVertical = document.createElement('div');
+    btnGroupVertical.className = 'btn-group-vertical instruction-btn-group';
+    
+    var moveUpBtn = document.createElement('button');
+    moveUpBtn.type = 'button';
+    moveUpBtn.className = 'btn btn-outline-secondary btn-sm move-up';
+    moveUpBtn.title = 'Move up';
+    moveUpBtn.textContent = '▲';
+    
+    var moveDownBtn = document.createElement('button');
+    moveDownBtn.type = 'button';
+    moveDownBtn.className = 'btn btn-outline-secondary btn-sm move-down';
+    moveDownBtn.title = 'Move down';
+    moveDownBtn.textContent = '▼';
+    
+    btnGroupVertical.appendChild(moveUpBtn);
+    btnGroupVertical.appendChild(moveDownBtn);
+    
+    var removeBtn = document.createElement('button');
+    removeBtn.type = 'button';
+    removeBtn.className = 'btn btn-outline-danger remove-instruction';
+    removeBtn.textContent = '✕';
+    
+    inputGroup.appendChild(stepSpan);
+    inputGroup.appendChild(textarea);
+    inputGroup.appendChild(btnGroupVertical);
+    inputGroup.appendChild(removeBtn);
+    
+    var insertBtn = document.createElement('button');
+    insertBtn.type = 'button';
+    insertBtn.className = 'btn btn-outline-success btn-sm insert-step-below mt-1';
+    insertBtn.textContent = '+ Insert step below';
+    
+    instructionDiv.appendChild(inputGroup);
+    instructionDiv.appendChild(insertBtn);
+    
+    return instructionDiv;
+}
+
+function addInstruction() {
+    var container = document.getElementById('instructions-container');
+    
+    var currentCount = container.children.length;
+    if (currentCount >= MAX_INSTRUCTIONS) {
+        // TODO(security): Replace alert with framework-native modal in production
+        window.alert("Maximum " + MAX_INSTRUCTIONS + " steps allowed");
+        return;
+    }
+    
+    var nextNumber = currentCount + 1;
+    var newItem = createInstructionItem(nextNumber, '');
+    container.appendChild(newItem);
+    
+    // Focus the new textarea
+    var newTextarea = newItem.querySelector('.instruction-input');
+    if (newTextarea) {
+        newTextarea.focus();
+    }
+}
+
+function insertStepBelow(button) {
+    var container = document.getElementById('instructions-container');
+    var currentCount = container.children.length;
+    
+    if (currentCount >= MAX_INSTRUCTIONS) {
+        // TODO(security): Replace alert with framework-native modal in production
+        window.alert("Maximum " + MAX_INSTRUCTIONS + " steps allowed");
+        return;
+    }
+    
+    var currentItem = button.closest('.instruction-item');
+    var newItem = createInstructionItem(0, '');
+    
+    // Insert after current item
+    currentItem.after(newItem);
+    
+    // Renumber all steps
+    updateInstructionNumbers();
+    
+    // Focus the new textarea
+    var newTextarea = newItem.querySelector('.instruction-input');
+    if (newTextarea) {
+        newTextarea.focus();
+    }
 }
 
 function removeInstruction(button) {
-    const instructionItem = button.closest('.instruction-item');
-    const container = document.getElementById('instructions-container');
+    var instructionItem = button.closest('.instruction-item');
+    var container = document.getElementById('instructions-container');
     
-    // Don't remove if it's the only instruction
     if (container.children.length > 1) {
         instructionItem.remove();
         updateInstructionNumbers();
     }
 }
 
+function moveInstructionUp(button) {
+    var instructionItem = button.closest('.instruction-item');
+    var container = document.getElementById('instructions-container');
+    var prevSibling = instructionItem.previousElementSibling;
+    
+    if (prevSibling) {
+        container.insertBefore(instructionItem, prevSibling);
+        updateInstructionNumbers();
+    }
+}
+
+function moveInstructionDown(button) {
+    var instructionItem = button.closest('.instruction-item');
+    var container = document.getElementById('instructions-container');
+    var nextSibling = instructionItem.nextElementSibling;
+    
+    if (nextSibling) {
+        container.insertBefore(nextSibling, instructionItem);
+        updateInstructionNumbers();
+    }
+}
+
 function updateInstructionNumbers() {
-    const container = document.getElementById('instructions-container');
+    var container = document.getElementById('instructions-container');
     if (!container) return;
     
-    const instructionItems = container.querySelectorAll('.instruction-item');
-    instructionItems.forEach((item, index) => {
-        const numberSpan = item.querySelector('.input-group-text');
+    var instructionItems = container.querySelectorAll('.instruction-item');
+    instructionItems.forEach(function(item, index) {
+        var numberSpan = item.querySelector('.step-number');
         if (numberSpan) {
             numberSpan.textContent = index + 1;
         }
