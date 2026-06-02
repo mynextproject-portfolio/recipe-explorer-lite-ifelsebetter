@@ -18,7 +18,8 @@ class Recipe(BaseModel):
     title: str 
     description: str
     ingredients: List[str]
-    instructions: str
+    instructions: List[str]
+    cuisine: str = ""
     tags: List[str] = Field(default_factory=list)
     difficulty: DifficultyLevel
     created_at: datetime = Field(default_factory=datetime.now)
@@ -29,7 +30,8 @@ class RecipeCreate(BaseModel):
     title: str
     description: str
     ingredients: List[str]
-    instructions: str
+    instructions: List[str]
+    cuisine: str = ""
     tags: List[str] = Field(default_factory=list)
     difficulty: DifficultyLevel
 
@@ -38,6 +40,7 @@ class RecipeUpdate(BaseModel):
     title: str
     description: str
     ingredients: List[str]
-    instructions: str
+    instructions: List[str]
+    cuisine: str = ""
     tags: List[str]
     difficulty: DifficultyLevel
